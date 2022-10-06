@@ -13,3 +13,7 @@ NixOS evaluation is a bit slow because it has a huge number of modules and optio
  - option trees are flattened, which might be inefficient, and might evaluate more option declarations than necessary in case of nesting
  - constant factor impact of type checking
  - constant factor impact of not-strictly-necessary but useful features like tracking option and definition locations (can we use more unsafeGetAttrPos?)
+
+# See also
+
+[Module System Replacements](./Module%20System%20Replacements)
