@@ -7,4 +7,4 @@ Related work that focuses on very specific aspects:
 
  - [POP](https://github.com/NixOS/rfcs/pull/91): a very general/abstract framework for multiple inheritance
 
- - (someone help me out) what's the name of the project that only provides runtime type checking?
+ - [yants](https://code.tvl.fyi/about/nix/yants/README.md): Another type system for Nix
