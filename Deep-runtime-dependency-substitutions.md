@@ -16,3 +16,25 @@ A rough description of this idea is [here](https://gist.github.com/infinisil/336
 ```
 /nix/var/nix/profiles/per-user/root/pivot/k56...mf6-glibc-2.34-210/nss-modules
 ```
+
+### [Shipping Security Updates PR](https://github.com/NixOS/nixpkgs/pull/10851)
+
+Shipping Security Updates was inspired Guix grafting, but with the intent to make fixing security update exactly like packaging as usual.
+A user who fixed the hash of a base nixpkgs, would maintain another branch with applied patches. Then deep dependencies are handled by patching packages as follow:
+
+```nix
+let
+  nixpkgsPatched = patch {
+    what = nixpkgsWithImportedFixes (fix nixpkgsBase);
+    with = nixpkgsWithImportedFixes nixpkgsPatched;
+  };
+in nixpkgsPatched
+```
+
+This means that `nixpkgsPatched` is created by building `patches` using `nixpkgsWithImportedFixes`, when building `nixpkgsWithImportedFixes` on top of `fix nixpkgsBase` differs from when built on top of `nixpkgsPatched`.
+
+Thus, if one dependency extremely deep is recompiled, because imported fixes where added in `nixpkgsWithImportedFixes`, but not in `fix nixpkgsBase`, then all packages which are depending on it would get patched in `nixpkgsPatched`, including packages which are newer in `nixpkgsWithImportedFixes`.
+
+In both cases, we build `nixpkgsWithImportedFixes`, if the derivation differs, then we know that one of the input differs (i.e. `(fix nixpkgsBase)."${pkg}" != nixpkgsPatche."${pkg}"`), or transitively if input's inputs were patched. Rewrite of input's inputs can be carried around using `passtru` attribute. This logic is implemented within the `patch` function implementation.
+
+Thus replacing all hashes as expected, even if extremely deep.
